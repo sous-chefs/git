@@ -8,3 +8,27 @@ provisioner:
 platforms:
   - name: macos-latest
   - name: windows-latest
+    verifier:
+      name: shell
+      remote_exec: true
+      command: |
+        $ErrorActionPreference = 'Stop'
+
+        $version = git --version
+        if ($LASTEXITCODE -ne 0 -or $version -notmatch '^git version ') {
+          throw 'Git is not installed.'
+        }
+
+        function Assert-GitConfig {
+          param([string]$Expected, [string[]]$GitArgs)
+          $actual = git @GitArgs
+          if ($LASTEXITCODE -ne 0 -or $actual -cnotcontains $Expected) {
+            throw "Expected git $GitArgs to return '$Expected'."
+          }
+        }
+
+        Assert-GitConfig 'John Doe global' @('config', '--global', '--get', 'user.name')
+        Assert-GitConfig 'John Doe local' @('-C', 'C:/temp/git_repo', 'config', '--local', '--get', 'user.name')
+        Assert-GitConfig 'John Doe system' @('config', '--system', '--get', 'user.name')
+        Assert-GitConfig 'git://github.com/' @('config', '--system', '--get-all', 'url.https://github.com/.insteadOf')
+        Assert-GitConfig 'FA2D8E280A6DD5' @('config', '--file', "$HOME/.gitconfig.key", '--get', 'user.signingkey')
