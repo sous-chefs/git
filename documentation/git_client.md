@@ -19,7 +19,9 @@ The `git_client` resource manages the installation of a Git client on a machine.
 | `package_name` | String | platform default | Package name for package installs. |
 | `package_version` | String | `nil` | Package version for package installs. |
 | `package_action` | Symbol | `:install` | Action passed to the package resource during `:install`. |
-| `source_checksum` | String | Git 2.54.0 tarball checksum | Source tarball checksum. |
+| `source_checksum` | String | Git 2.54.0 tarball checksum | Required for custom URLs or versions. |
+| `source_manpages` | Boolean | `false` | Install matching kernel.org manual pages in `<source_prefix>/share/man`. |
+| `source_manpages_checksum` | String | Git 2.54.0 manuals checksum | Required for other versions when installing manuals. |
 | `source_prefix` | String | `'/usr/local'` | Prefix used by `make install`. |
 | `source_url` | String | kernel.org source tarball URL for `source_version` | Source tarball URL. |
 | `source_use_pcre` | true, false | `false` | Build Git with PCRE support. |
@@ -28,7 +30,7 @@ The `git_client` resource manages the installation of a Git client on a machine.
 | `windows_display_name` | String | `"Git version <version>"` | Display name used by `windows_package`. |
 | `windows_package_url` | String | Git for Windows release URL | Installer URL. |
 | `windows_package_checksum` | String | `nil` | Optional installer checksum. |
-| `windows_package_version` | String | `'2.54.0'` | Git for Windows version. |
+| `windows_package_version` | String | `nil` | Request a specific Git for Windows version. Fresh installs default to 2.54.0. |
 
 ## Examples
 
@@ -48,6 +50,10 @@ end
 ```
 
 ### Windows install
+
+ARM64 and AArch64 select the ARM installer automatically. An explicit architecture takes precedence.
+Omit `windows_package_version` to keep an existing installation. Set it explicitly to request a version change.
+The machine PATH and current Chef process PATH are managed independently.
 
 ```ruby
 git_client 'default' do
