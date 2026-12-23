@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Standardise files with files in sous-chefs/repo-management
 Standardise files with files in sous-chefs/repo-management
 
+## [13.1.0](https://github.com/sous-chefs/git/compare/v13.0.1...v13.1.0) (2026-12-23)
+
+
+### Features
+
+* **client:** install verified manuals and reconcile Windows Git installations ([#227](https://github.com/sous-chefs/git/issues/227)) ([1852a93](https://github.com/sous-chefs/git/commit/1852a931a3d000a160060aedb9cd81f1842a4938))
+* **config:** manage ordered Git values and resolve paths for the target user ([#229](https://github.com/sous-chefs/git/issues/229)) ([e5e0f98](https://github.com/sous-chefs/git/commit/e5e0f9826c3a9311edff5a6debcf23d0032f6669))
+* configure Git source builds and manage conditional includes ([#230](https://github.com/sous-chefs/git/issues/230)) ([e087db7](https://github.com/sous-chefs/git/commit/e087db7383cf26417600d2a84948fc8ebc7d28bb))
+* support verified manual mirrors and worktree-specific Git configuration ([#231](https://github.com/sous-chefs/git/issues/231)) ([cad5779](https://github.com/sous-chefs/git/commit/cad57795cf4280cc0ad6471e780b1e12108f414c))
+
 ## [13.0.1](https://github.com/sous-chefs/git/compare/v13.0.0...v13.0.1) (2026-07-09)
 
 
