@@ -75,7 +75,11 @@ module GitCookbook
 
     def parsed_windows_package_version
       return new_resource.windows_package_version if new_resource.windows_package_version
-      '2.39.2'
+      '2.54.0'
+    end
+
+    def keep_existing_windows_git?
+      new_resource.windows_package_version.nil? && ::File.exist?("#{windows_git_path}\\git.exe")
     end
 
     def parsed_windows_package_url

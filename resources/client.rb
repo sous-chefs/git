@@ -19,7 +19,7 @@ property :windows_architecture, String, equal_to: %w(32 64 arm64), default: lazy
 property :windows_display_name, String
 property :windows_package_url, String
 property :windows_package_checksum, String
-property :windows_package_version, String, default: '2.54.0'
+property :windows_package_version, String
 
 default_action :install
 
@@ -32,8 +32,9 @@ action :install do
     windows_package parsed_windows_display_name do
       source parsed_windows_package_url
       checksum parsed_windows_package_checksum if parsed_windows_package_checksum
-      version new_resource.windows_package_version
+      version parsed_windows_package_version
       installer_type :inno
+      not_if { keep_existing_windows_git? }
     end
 
     windows_path windows_git_path

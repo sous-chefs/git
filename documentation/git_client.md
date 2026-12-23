@@ -30,7 +30,7 @@ The `git_client` resource manages the installation of a Git client on a machine.
 | `windows_display_name` | String | `"Git version <version>"` | Display name used by `windows_package`. |
 | `windows_package_url` | String | Git for Windows release URL | Installer URL. |
 | `windows_package_checksum` | String | `nil` | Optional installer checksum. |
-| `windows_package_version` | String | `'2.54.0'` | Git for Windows version. |
+| `windows_package_version` | String | `nil` | Request a specific Git for Windows version. Fresh installs default to 2.54.0. |
 
 ## Examples
 
@@ -52,7 +52,7 @@ end
 ### Windows install
 
 ARM64 and AArch64 select the ARM installer automatically. An explicit architecture takes precedence.
-The package provider checks the requested version even when Git already exists.
+Omit `windows_package_version` to keep an existing installation. Set it explicitly to request a version change.
 The machine PATH and current Chef process PATH are managed independently.
 
 ```ruby
