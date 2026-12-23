@@ -14,14 +14,14 @@ The `git_config` resource manages the configuration of Git client on a machine.
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `key` | String | name property | Git configuration key. |
-| `value` | String | `nil` | Git configuration value. Required for `:set`. |
+| `value` | String, Array | `nil` | Git configuration value. Required for `:set`. |
 | `scope` | String | `'global'` | Config scope: `local`, `global`, `system`, or `file`. |
 | `config_file` | String | `nil` | Config file used with `scope 'file'`. |
 | `path` | String | `nil` | Working directory for local config operations. |
 | `user` | String | `nil` | User for the git config command. |
 | `group` | String | `nil` | Group for the git config command. |
 | `password` | String | `nil` | Password for Windows elevated execution. Sensitive. |
-| `options` | String | `nil` | Additional options appended to the set command, such as `--add`. |
+| `options` | String | `nil` | Additional options for scalar values, such as `--add`. |
 
 ## Examples
 
@@ -40,5 +40,20 @@ end
 ```ruby
 git_config 'user.name' do
   action :unset
+end
+```
+
+### Manage ordered values
+
+An array manages the complete list, including order. Use `:unset` to remove all
+entries. Use a scalar with `options '--add'` to preserve other entries and
+append a missing value. Home-relative paths use the selected user's home.
+
+```ruby
+git_config 'remote.origin.fetch' do
+  scope 'file'
+  config_file '~/Git Config'
+  user 'jane'
+  value ['+refs/heads/*:refs/remotes/origin/*', '+refs/tags/*:refs/tags/*']
 end
 ```

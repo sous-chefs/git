@@ -65,3 +65,10 @@ git_config 'user.signingkey' do
   scope 'file'
   config_file '~/.gitconfig.key'
 end
+
+git_config 'remote.origin.fetch' do
+  scope 'file'
+  config_file '~/Git Config'
+  user 'random'
+  value ['+refs/heads/*:refs/remotes/origin/*', '+refs/tags/*:refs/tags/*']
+end unless windows?
