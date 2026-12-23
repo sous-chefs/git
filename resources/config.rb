@@ -7,6 +7,7 @@ unified_mode true
 
 property :key, String, name_property: true
 property :value, [String, Array]
+property :unset_value, String, desired_state: false
 property :scope, String, equal_to: %w(local global system file), default: 'global', desired_state: false
 property :config_file, String, desired_state: false
 property :path, String, desired_state: false
@@ -46,7 +47,14 @@ action :set do
 end
 
 action :unset do
-  write_config('unset', '--unset-all', '--', new_resource.key) unless current_values.empty?
+  target = new_resource.unset_value
+  if target
+    if current_values.include?(target)
+      write_config('unset', '--unset-all', '--', new_resource.key, "^#{Regexp.escape(target)}$")
+    end
+  elsif !current_values.empty?
+    write_config('unset', '--unset-all', '--', new_resource.key)
+  end
 end
 
 action_class do

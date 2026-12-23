@@ -15,6 +15,7 @@ The `git_config` resource manages the configuration of Git client on a machine.
 |----------|------|---------|-------------|
 | `key` | String | name property | Git configuration key. |
 | `value` | String, Array | `nil` | Git configuration value. Required for `:set`. |
+| `unset_value` | String | `nil` | Limit `:unset` to entries matching this literal value. |
 | `scope` | String | `'global'` | Config scope: `local`, `global`, `system`, or `file`. |
 | `config_file` | String | `nil` | Config file used with `scope 'file'`. |
 | `path` | String | `nil` | Working directory for local config operations. |

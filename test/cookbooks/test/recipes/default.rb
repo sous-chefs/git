@@ -72,3 +72,16 @@ git_config 'remote.origin.fetch' do
   user 'random'
   value ['+refs/heads/*:refs/remotes/origin/*', '+refs/tags/*:refs/tags/*']
 end unless windows?
+
+unless windows?
+  file "#{home_dir}/work.gitconfig" do
+    content "[user]\n  email = chef@example.org\n"
+    owner 'random'
+  end
+
+  git_include 'work repositories' do
+    include_path 'work.gitconfig'
+    condition "gitdir:#{repo_path}/"
+    user 'random'
+  end
+end

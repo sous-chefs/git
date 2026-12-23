@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
+require 'digest'
+
 provides :git_client
 unified_mode true
 
 property :package_name, String
 property :package_version, String
+property :macos_overwrite, [true, false], default: false
 property :package_action, Symbol, default: :install
 
 property :source_checksum, String
@@ -13,6 +16,8 @@ property :source_manpages_checksum, String, regex: /\A[0-9a-f]{64}\z/
 property :source_prefix, String, default: '/usr/local'
 property :source_url, String
 property :source_use_pcre, [true, false], default: false
+property :source_tls_backend, String, equal_to: %w(default gnutls openssl), default: 'default'
+property :source_make_flags, Hash, default: {}
 property :source_version, String, default: '2.54.0'
 
 property :windows_architecture, String, equal_to: %w(32 64 arm64), default: lazy { GitCookbook::Helpers.windows_architecture_for(node['kernel']['machine']) }
@@ -49,7 +54,7 @@ action :install do
     package "#{new_resource.name} :install #{parsed_package_name}" do
       package_name parsed_package_name
       version new_resource.package_version
-      options '--override' if platform?('mac_os_x')
+      options '--overwrite' if platform?('mac_os_x') && new_resource.macos_overwrite
       action new_resource.package_action
     end
   end
@@ -61,17 +66,42 @@ action :install_from_source do
   archive_checksum = parsed_source_checksum
   manual_checksum = parsed_manpages_checksum if new_resource.source_manpages
 
+  flags = source_make_opts
+  dependencies = source_build_packages
+  build_id = Digest::SHA256.hexdigest([archive_checksum, *flags, *dependencies].join("\0"))
+  cache = ::File.join(Chef::Config[:file_cache_path], "git-build-#{build_id}.tar.gz")
+  build_marker = ::File.join(new_resource.source_prefix, 'share', 'git-build-id')
+  binary = ::File.join(new_resource.source_prefix, 'bin', 'git')
+
   build_essential 'install compilation tools for git'
 
-  package source_build_packages
+  package dependencies
+
+  # Ark runs make when the archive changes. Rebuild even on a return to
+  # previously cached flags, or if the prefix has lost its Git executable.
+  file cache do
+    action :delete
+    backup false
+    only_if { ::File.exist?(cache) && !(::File.executable?(binary) && ::File.file?(build_marker) && ::File.read(build_marker) == build_id) }
+  end
 
   ark 'git' do
     url parsed_source_url
     extension 'tar.gz'
     version new_resource.source_version
     checksum archive_checksum
-    make_opts source_make_opts
+    path ::File.join(Chef::Config[:file_cache_path], "git-build-#{build_id}")
+    release_file cache
+    make_opts flags
     action :install_with_make
+  end
+
+  directory ::File.dirname(build_marker) do
+    recursive true
+  end
+
+  file build_marker do
+    content build_id
   end
 
   if new_resource.source_manpages

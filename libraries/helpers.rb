@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'shellwords'
+
 module GitCookbook
   module Helpers
     # linux packages default to distro offering
@@ -37,12 +39,18 @@ module GitCookbook
     end
 
     def source_build_packages
+      backend = new_resource.source_tls_backend
+      if backend != 'default' && node['platform_family'] != 'debian'
+        raise ArgumentError, 'Explicit source_tls_backend requires a Debian family platform'
+      end
+
       packages =
         case node['platform_family']
         when 'rhel', 'fedora', 'amazon'
           %w(tar expat-devel gettext-devel libcurl-devel openssl-devel perl-ExtUtils-MakeMaker zlib-devel)
         when 'debian'
-          %w(libcurl4-gnutls-dev libexpat1-dev gettext libz-dev libssl-dev)
+          curl = backend == 'openssl' ? 'libcurl4-openssl-dev' : 'libcurl4-gnutls-dev'
+          [curl, *%w(libexpat1-dev gettext libz-dev libssl-dev)]
         when 'suse'
           %w(tar libcurl-devel libexpat-devel gettext-tools zlib-devel libopenssl-devel)
         end
@@ -64,7 +72,15 @@ module GitCookbook
     end
 
     def source_make_opts
-      ["prefix=#{new_resource.source_prefix}", ('USE_LIBPCRE=1' if new_resource.source_use_pcre)].compact
+      flags = ["prefix=#{Shellwords.escape(new_resource.source_prefix)}"]
+      flags << 'USE_LIBPCRE=1' if new_resource.source_use_pcre
+      new_resource.source_make_flags.sort_by { |key, _| key.to_s }.each do |key, value|
+        unless key.to_s.match?(/\A[A-Z][A-Z0-9_]*\z/) && key.to_s != 'USE_LIBPCRE' && value.to_s.match?(%r{\A[\w.+,= :/-]+\z})
+          raise ArgumentError, 'Use uppercase make variables and simple flag values'
+        end
+        flags << "#{key}=#{Shellwords.escape(value.to_s)}"
+      end
+      flags
     end
 
     # windows

@@ -46,6 +46,7 @@ end
 ## Resources Overview
 
 - [`git_client`](./documentation/git_client.md): Manages a Git client installation on a machine. Source install action is available on Linux.
+- [`git_include`](./documentation/git_include.md) manages regular and conditional Git includes.
 - [`git_config`](./documentation/git_config.md): Sets up Git configuration on a node.
 
 ## Migration

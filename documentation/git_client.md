@@ -16,6 +16,7 @@ The `git_client` resource manages the installation of a Git client on a machine.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
+| `macos_overwrite` | Boolean | `false` | Allow Homebrew to overwrite conflicting files when linking Git during installation. |
 | `package_name` | String | platform default | Package name for package installs. |
 | `package_version` | String | `nil` | Package version for package installs. |
 | `package_action` | Symbol | `:install` | Action passed to the package resource during `:install`. |
@@ -25,6 +26,8 @@ The `git_client` resource manages the installation of a Git client on a machine.
 | `source_prefix` | String | `'/usr/local'` | Prefix used by `make install`. |
 | `source_url` | String | kernel.org source tarball URL for `source_version` | Source tarball URL. |
 | `source_use_pcre` | true, false | `false` | Build Git with PCRE support. |
+| `source_tls_backend` | String | `default` | Debian and Ubuntu accept `gnutls` (default) or `openssl` for libcurl. Other platforms use their distribution default. |
+| `source_make_flags` | Hash | `{}` | Additional uppercase make variables for both compilation and installation. |
 | `source_version` | String | `'2.54.0'` | Git source version to build. |
 | `windows_architecture` | String | detected from kernel machine | Windows installer architecture: `32`, `64`, or `arm64`. |
 | `windows_display_name` | String | `"Git version <version>"` | Display name used by `windows_package`. |
@@ -40,6 +43,13 @@ The `git_client` resource manages the installation of a Git client on a machine.
 git_client 'default'
 ```
 
+### Pinning openSUSE packages
+
+Use `zypper search -s -x git` to find an available binary package for the target
+architecture. Pass the complete version and release to `package_version`, for
+example `'2.51.0-150600.3.15.1'` when listed. A missing version produces a
+Zypper provider error. Leave the property unset to follow the repository.
+
 ### Source install
 
 ```ruby
@@ -48,6 +58,21 @@ git_client 'source' do
   action :install_from_source
 end
 ```
+
+### Custom source builds
+
+```ruby
+git_client 'custom' do
+  source_make_flags 'NO_TCLTK' => 1, 'CFLAGS' => '-O2 -g'
+  source_tls_backend 'openssl'
+  action :install_from_source
+end
+```
+
+Switching the libcurl development package may replace another development
+package. The choice affects Git HTTP transport. Use `source_use_pcre` for PCRE.
+Builds track their flags, dependencies and archive in the installation prefix.
+A separate distribution package on PATH leaves this source installation intact.
 
 ### Windows install
 

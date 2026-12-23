@@ -62,3 +62,9 @@ unless os.family == 'windows'
     its('stdout') { should eq "+refs/heads/*:refs/remotes/origin/*\n+refs/tags/*:refs/tags/*\n" }
   end
 end
+
+unless os.family == 'windows'
+  describe command(%(git config --file "#{home_dir}/.gitconfig" --get-all "includeIf.gitdir:#{repo_dir}/git_repo/.path")) do
+    its('stdout') { should eq "work.gitconfig\n" }
+  end
+end
