@@ -5,7 +5,7 @@ unified_mode true
 
 property :include_path, String, name_property: true
 property :condition, String
-property :scope, String, equal_to: %w(local global system file), default: 'global'
+property :scope, String, equal_to: %w(local global system file worktree), default: 'global'
 property :config_file, String
 property :path, String
 property :user, String

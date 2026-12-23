@@ -8,7 +8,7 @@ unified_mode true
 property :key, String, name_property: true
 property :value, [String, Array]
 property :unset_value, String, desired_state: false
-property :scope, String, equal_to: %w(local global system file), default: 'global', desired_state: false
+property :scope, String, equal_to: %w(local global system file worktree), default: 'global', desired_state: false
 property :config_file, String, desired_state: false
 property :path, String, desired_state: false
 property :user, String, desired_state: false
@@ -69,12 +69,25 @@ action_class do
     args
   end
 
-  def current_values
-    result = Mixlib::ShellOut.new(*config_command, '--null', '--get-all', '--', new_resource.key,
+  def read_config(*args)
+    result = Mixlib::ShellOut.new(*args,
                                  user: new_resource.user, group: new_resource.group, password: new_resource.password,
                                  cwd: new_resource.path, env: cmd_env, returns: [0, 1])
     result.run_command
     result.error!
+    result
+  end
+
+  def current_values
+    if new_resource.scope == 'worktree'
+      raise ArgumentError, 'path is required for worktree scope' if new_resource.path.to_s.empty?
+
+      enabled = read_config('git', 'config', '--local', '--bool', '--get', 'extensions.worktreeConfig')
+      unless enabled.stdout.strip == 'true'
+        raise ArgumentError, 'Enable extensions.worktreeConfig in the shared repository before using worktree scope'
+      end
+    end
+    result = read_config(*config_command, '--null', '--get-all', '--', new_resource.key)
     return [] if result.exitstatus == 1
 
     result.stdout.split("\0", -1)[0...-1]

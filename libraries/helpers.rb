@@ -31,9 +31,15 @@ module GitCookbook
       '45e8107643a44e3ce46f5665beb35af3932fb0d70017687905ab5d4e3aafa8eb' # 2.54.0 tarball
     end
 
+    def parsed_manpages_url
+      new_resource.source_manpages_url || "https://mirrors.edge.kernel.org/pub/software/scm/git/git-manpages-#{new_resource.source_version}.tar.gz"
+    end
+
     def parsed_manpages_checksum
       return new_resource.source_manpages_checksum unless new_resource.source_manpages_checksum.to_s.empty?
-      raise ArgumentError, 'Set source_manpages_checksum for other Git versions' unless new_resource.source_version == '2.54.0'
+      if new_resource.source_manpages_url || new_resource.source_version != '2.54.0'
+        raise ArgumentError, 'Set source_manpages_checksum for a custom manual archive or version'
+      end
 
       '2d0950c3dd3346f1072e5791ac308961639828f2b6ba91927e64fed97a1bd550'
     end
