@@ -56,3 +56,9 @@ control 'git-config-01' do
     its(%w(user signingkey)) { should eq 'FA2D8E280A6DD5' }
   end
 end
+
+unless os.family == 'windows'
+  describe command(%(git config --file "#{home_dir}/Git Config" --get-all remote.origin.fetch)) do
+    its('stdout') { should eq "+refs/heads/*:refs/remotes/origin/*\n+refs/tags/*:refs/tags/*\n" }
+  end
+end
