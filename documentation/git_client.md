@@ -22,7 +22,8 @@ The `git_client` resource manages the installation of a Git client on a machine.
 | `package_action` | Symbol | `:install` | Action passed to the package resource during `:install`. |
 | `source_checksum` | String | Git 2.54.0 tarball checksum | Required for custom URLs or versions. |
 | `source_manpages` | Boolean | `false` | Install matching kernel.org manual pages in `<source_prefix>/share/man`. |
-| `source_manpages_checksum` | String | Git 2.54.0 manuals checksum | Required for other versions when installing manuals. |
+| `source_manpages_url` | String | kernel.org manual archive for `source_version` | Override the manual tar.gz URL independently of `source_url`. The archive should contain `man1/git.1` at the top level. |
+| `source_manpages_checksum` | String | Git 2.54.0 manuals checksum | Required for custom manual URLs or other versions when `source_manpages` is true. |
 | `source_prefix` | String | `'/usr/local'` | Prefix used by `make install`. |
 | `source_url` | String | kernel.org source tarball URL for `source_version` | Source tarball URL. |
 | `source_use_pcre` | true, false | `false` | Build Git with PCRE support. |

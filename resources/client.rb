@@ -12,6 +12,7 @@ property :package_action, Symbol, default: :install
 
 property :source_checksum, String
 property :source_manpages, [true, false], default: false
+property :source_manpages_url, String
 property :source_manpages_checksum, String, regex: /\A[0-9a-f]{64}\z/
 property :source_prefix, String, default: '/usr/local'
 property :source_url, String
@@ -112,7 +113,7 @@ action :install_from_source do
     end
 
     remote_file archive do
-      source "https://mirrors.edge.kernel.org/pub/software/scm/git/git-manpages-#{new_resource.source_version}.tar.gz"
+      source parsed_manpages_url
       checksum manual_checksum
     end
 

@@ -30,6 +30,7 @@ describe GitCookbook::Helpers do
       :windows_package_url,
       :windows_package_checksum,
       :windows_architecture,
+      :source_manpages_url,
       :source_manpages_checksum
     ).new(nil, nil, nil, nil, '2.54.0', '/usr/local', false, nil, '2.54.0', nil, nil, '64')
   end
@@ -53,6 +54,12 @@ describe GitCookbook::Helpers do
     expect { helper.parsed_source_checksum }.to raise_error(ArgumentError, /source_checksum/)
     resource.source_checksum = 'a' * 64
     expect(helper.parsed_source_checksum).to eq('a' * 64)
+  end
+
+  it 'requires a checksum when overriding the manual mirror' do
+    expect(helper.parsed_manpages_url).to eq('https://mirrors.edge.kernel.org/pub/software/scm/git/git-manpages-2.54.0.tar.gz')
+    resource.source_manpages_url = 'https://mirror.example.org/git-docs.tar.gz'
+    expect { helper.parsed_manpages_checksum }.to raise_error(ArgumentError, /source_manpages_checksum/)
   end
 
   it 'requires separate checksums for other versions' do

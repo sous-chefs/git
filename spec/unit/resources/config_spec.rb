@@ -13,6 +13,27 @@ describe 'git_config' do
     allow(Mixlib::ShellOut).to receive(:new).and_return(shellout)
   end
 
+  context 'with worktree scope' do
+    recipe do
+      git_config 'user.email' do
+        scope 'worktree'
+        path '/tmp/linked checkout'
+        value 'dev@example.org'
+      end
+    end
+
+    it 'refuses to write shared config without the extension' do
+      expect { chef_run }.to raise_error(/Enable extensions.worktreeConfig/)
+    end
+
+    it 'uses the same checkout for reading and writing' do
+      enabled = instance_double(Mixlib::ShellOut, stdout: "true\n", run_command: nil, error!: nil)
+      allow(Mixlib::ShellOut).to receive(:new).with(*%w(git config --local --bool --get extensions.worktreeConfig), hash_including(cwd: '/tmp/linked checkout')).and_return(enabled)
+      is_expected.to run_execute('git config set user.email').with(command: %w(git config --worktree -- user.email dev@example.org), cwd: '/tmp/linked checkout')
+      expect(Mixlib::ShellOut).to have_received(:new).with(*%w(git config --worktree --null --get-all -- user.email), hash_including(cwd: '/tmp/linked checkout'))
+    end
+  end
+
   context 'set a global value' do
     recipe do
       git_config 'user.name' do

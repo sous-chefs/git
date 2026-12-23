@@ -61,6 +61,21 @@ describe 'git_client' do
     it { is_expected.to create_remote_file(/git-manpages-2.54.0.tar.gz/).with(checksum: '2d0950c3dd3346f1072e5791ac308961639828f2b6ba91927e64fed97a1bd550') }
   end
 
+  context 'with a separate mirror for manual pages' do
+    platform 'ubuntu', '24.04'
+
+    recipe do
+      git_client 'source' do
+        source_manpages true
+        source_manpages_url 'https://mirror.example.org/git-docs.tar.gz'
+        source_manpages_checksum 'b' * 64
+        action :install_from_source
+      end
+    end
+
+    it { is_expected.to create_remote_file(/git-manpages-2.54.0.tar.gz/).with(source: ['https://mirror.example.org/git-docs.tar.gz'], checksum: 'b' * 64) }
+  end
+
   context 'on macos' do
     platform 'mac_os_x', '12'
 

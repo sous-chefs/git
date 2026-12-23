@@ -16,7 +16,7 @@ The `git_config` resource manages the configuration of Git client on a machine.
 | `key` | String | name property | Git configuration key. |
 | `value` | String, Array | `nil` | Git configuration value. Required for `:set`. |
 | `unset_value` | String | `nil` | Limit `:unset` to entries matching this literal value. |
-| `scope` | String | `'global'` | Config scope: `local`, `global`, `system`, or `file`. |
+| `scope` | String | `'global'` | Config scope: `local`, `global`, `system`, `worktree`, or `file`. |
 | `config_file` | String | `nil` | Config file used with `scope 'file'`. |
 | `path` | String | `nil` | Working directory for local config operations. |
 | `user` | String | `nil` | User for the git config command. |
@@ -56,5 +56,19 @@ git_config 'remote.origin.fetch' do
   config_file '~/Git Config'
   user 'jane'
   value ['+refs/heads/*:refs/remotes/origin/*', '+refs/tags/*:refs/tags/*']
+end
+```
+
+### Set a worktree value
+
+Use a Git version with worktree configuration support and enable
+`extensions.worktreeConfig` in the shared repository first. The resource
+requires `path` and refuses to fall back to a shared configuration.
+
+```ruby
+git_config 'user.email' do
+  scope 'worktree'
+  path '/srv/checkouts/release'
+  value 'release@example.org'
 end
 ```

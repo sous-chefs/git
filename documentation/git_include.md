@@ -19,5 +19,5 @@ for an unconditional include. Conditional patterns use Git's `includeIf`
 syntax and require support in the installed Git version.
 
 The `scope` defaults to `global`. As with [git_config](git_config.md), set
-`config_file` for `file` scope or `path` for a `local` working directory.
+`config_file` for `file` scope or `path` for a `local` or `worktree` working directory. Worktree scope requires `extensions.worktreeConfig`.
 Optional `user`, `group` and sensitive `password` control command execution.
