@@ -29,7 +29,8 @@ describe GitCookbook::Helpers do
       :windows_package_version,
       :windows_package_url,
       :windows_package_checksum,
-      :windows_architecture
+      :windows_architecture,
+      :source_manpages_checksum
     ).new(nil, nil, nil, nil, '2.54.0', '/usr/local', false, nil, '2.54.0', nil, nil, '64')
   end
 
@@ -46,21 +47,37 @@ describe GitCookbook::Helpers do
     expect(helper.parsed_source_url).to eq('https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.54.0.tar.gz')
   end
 
+  it 'only defaults the source checksum for the stock archive' do
+    expect(helper.parsed_source_checksum).to start_with('45e81076')
+    resource.source_url = 'https://example.org/git.tar.gz'
+    expect { helper.parsed_source_checksum }.to raise_error(ArgumentError, /source_checksum/)
+    resource.source_checksum = 'a' * 64
+    expect(helper.parsed_source_checksum).to eq('a' * 64)
+  end
+
+  it 'requires separate checksums for other versions' do
+    resource.source_version = '2.53.0'
+    expect { helper.parsed_source_checksum }.to raise_error(ArgumentError, /source_checksum/)
+    expect { helper.parsed_manpages_checksum }.to raise_error(ArgumentError, /source_manpages_checksum/)
+    resource.source_manpages_checksum = 'b' * 64
+    expect(helper.parsed_manpages_checksum).to eq('b' * 64)
+  end
+
   it 'builds the Windows installer URL from properties' do
     expect(helper.parsed_windows_package_url).to eq('https://github.com/git-for-windows/git/releases/download/v2.54.0.windows.1/Git-2.54.0-64-bit.exe')
   end
 
-  it 'detects an installed Windows Git executable' do
-    allow(File).to receive(:exist?).and_call_original
-    allow(File).to receive(:exist?).with('C:\\Program Files\\Git\\Cmd\\git.exe').and_return(true)
-
-    expect(helper.windows_git_installed?).to be true
+  it 'maps Windows kernel machine names to installers' do
+    %w(ARM64 aarch64).each { |arch| expect(described_class.windows_architecture_for(arch)).to eq('arm64') }
+    %w(x86_64 AMD64 x64).each { |arch| expect(described_class.windows_architecture_for(arch)).to eq('64') }
+    expect(described_class.windows_architecture_for('i386')).to eq('32')
   end
 
-  it 'does not detect Windows Git when the executable is absent' do
-    allow(File).to receive(:exist?).and_call_original
-    allow(File).to receive(:exist?).with('C:\\Program Files\\Git\\Cmd\\git.exe').and_return(false)
-
-    expect(helper.windows_git_installed?).to be false
+  it 'recognizes case and slash variants of the process path' do
+    allow(ENV).to receive(:[]).and_call_original
+    allow(ENV).to receive(:[]).with('PATH').and_return('C:/Tools;c:/program files/git/cmd/')
+    expect(helper.windows_path_configured?).to be(true)
+    allow(ENV).to receive(:[]).with('PATH').and_return('C:/Tools')
+    expect(helper.windows_path_configured?).to be(false)
   end
 end

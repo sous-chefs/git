@@ -21,8 +21,19 @@ module GitCookbook
     end
 
     def parsed_source_checksum
-      return new_resource.source_checksum if new_resource.source_checksum
+      return new_resource.source_checksum unless new_resource.source_checksum.to_s.empty?
+      unless parsed_source_url == 'https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.54.0.tar.gz' && new_resource.source_version == '2.54.0'
+        raise ArgumentError, 'Set source_checksum for a custom Git archive or version'
+      end
+
       '45e8107643a44e3ce46f5665beb35af3932fb0d70017687905ab5d4e3aafa8eb' # 2.54.0 tarball
+    end
+
+    def parsed_manpages_checksum
+      return new_resource.source_manpages_checksum unless new_resource.source_manpages_checksum.to_s.empty?
+      raise ArgumentError, 'Set source_manpages_checksum for other Git versions' unless new_resource.source_version == '2.54.0'
+
+      '2d0950c3dd3346f1072e5791ac308961639828f2b6ba91927e64fed97a1bd550'
     end
 
     def source_build_packages
@@ -87,12 +98,15 @@ module GitCookbook
       "#{windows_program_files}\\Git\\Cmd"
     end
 
-    def windows_git_exe
-      "#{windows_git_path}\\git.exe"
-    end
-
-    def windows_git_installed?
-      ::File.exist?(windows_git_exe)
+    def self.windows_architecture_for(machine)
+      case machine.to_s.downcase
+      when 'arm64', 'aarch64'
+        'arm64'
+      when 'x86_64', 'amd64', 'x64'
+        '64'
+      else
+        '32'
+      end
     end
 
     def windows_path_configured?
@@ -100,7 +114,7 @@ module GitCookbook
     end
 
     def windows_path_entries
-      ENV['PATH'].to_s.split(';').map { |path| path.tr('/', '\\').downcase }
+      ENV['PATH'].to_s.split(';').map { |path| path.tr('/', '\\').downcase.delete_suffix('\\') }
     end
 
     def windows_program_files

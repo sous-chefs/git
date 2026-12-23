@@ -19,7 +19,9 @@ The `git_client` resource manages the installation of a Git client on a machine.
 | `package_name` | String | platform default | Package name for package installs. |
 | `package_version` | String | `nil` | Package version for package installs. |
 | `package_action` | Symbol | `:install` | Action passed to the package resource during `:install`. |
-| `source_checksum` | String | Git 2.54.0 tarball checksum | Source tarball checksum. |
+| `source_checksum` | String | Git 2.54.0 tarball checksum | Required for custom URLs or versions. |
+| `source_manpages` | Boolean | `false` | Install matching kernel.org manual pages in `<source_prefix>/share/man`. |
+| `source_manpages_checksum` | String | Git 2.54.0 manuals checksum | Required for other versions when installing manuals. |
 | `source_prefix` | String | `'/usr/local'` | Prefix used by `make install`. |
 | `source_url` | String | kernel.org source tarball URL for `source_version` | Source tarball URL. |
 | `source_use_pcre` | true, false | `false` | Build Git with PCRE support. |
@@ -48,6 +50,10 @@ end
 ```
 
 ### Windows install
+
+ARM64 and AArch64 select the ARM installer automatically. An explicit architecture takes precedence.
+The package provider checks the requested version even when Git already exists.
+The machine PATH and current Chef process PATH are managed independently.
 
 ```ruby
 git_client 'default' do
